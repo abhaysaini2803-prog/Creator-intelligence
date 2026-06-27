@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Intelligence - AI Reel Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        .input-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            color: #e2e8f0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #60a5fa;
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.1);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.3);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn.loading {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results-section {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out 0.2s both;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .results-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #f1f5f9;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            border-color: rgba(96, 165, 250, 0.5);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(100, 116, 139, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            border-radius: 3px;
+            transition: width 0.6s ease-out;
+        }
+
+        /* Suggestions */
+        .suggestions {
+            margin-top: 30px;
+        }
+
+        .suggestions h3 {
+            font-size: 1rem;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .suggestion-item {
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 3px solid #60a5fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-item:hover {
+            border-left-color: #a78bfa;
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        /* Weakness */
+        .weakness {
+            margin-top: 25px;
+            padding: 18px;
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 3px solid #fbbf24;
+            border-radius: 8px;
+        }
+
+        .weakness h3 {
+            font-size: 0.9rem;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weakness p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(96, 165, 250, 0.3);
+            border-top-color: #60a5fa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">✨ Creator Intelligence</div>
+            <p class="tagline">AI-Powered Instagram Reel Analysis</p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2>📝 Your Script</h2>
+                <textarea id="script" placeholder="Paste your Instagram Reel script here and let AI analyze it..."></textarea>
+                <button class="analyze-btn" onclick="analyze()">
+                    <span id="btn-text">Analyze Script</span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2>📊 Analysis Results</h2>
+                <div id="results" class="empty-state">
+                    <div class="empty-state-icon">📈</div>
+                    <p>Submit a script to see detailed analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/analyze";
+
+        async function analyze() {
+            const script = document.getElementById("script").value.trim();
+            const resultsDiv = document.getElementById("results");
+            const btn = document.querySelector(".analyze-btn");
+            const btnText = document.getElementById("btn-text");
+
+            if (!script) {
+                alert("Please enter a script to analyze");
+                return;
+            }
+
+            // Loading state
+            btn.classList.add("loading");
+            btnText.innerHTML = '<span class="loading-spinner"></span>Analyzing...';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ script })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                // Build results HTML
+                let html = `
+                    <div class="scores-grid">
+                        <div class="score-card">
+                            <div class="score-label">Hook Score</div>
+                            <div class="score-value">${data.hook_score}</div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${data.hook_score * 10}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-label">Curiosity</div>
+                            <div class="score-value">${data.curiosity_score}</div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${data.curiosity_score * 10}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-label">Emotional Impact</div>
+                            <div class="score-value">${data.emotional_impact_score}</div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${data.emotional_impact_score * 10}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-label">Retention</div>
+                            <div class="score-value">${data.retention_score}</div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${data.retention_score * 10}%"></div>
+                            </div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-label">Virality</div>
+                            <div class="score-value">${data.virality_score}</div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${data.virality_score * 10}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suggestions">
+                        <h3>💡 Hook Suggestions</h3>
+                        ${data.hook_suggestions.map(s => `<div class="suggestion-item">${s}</div>`).join('')}
+                    </div>
+
+                    <div class="weakness">
+                        <h3>⚠️ Areas to Improve</h3>
+                        <p>${data.weakness_explanation}</p>
+                    </div>
+                `;
+
+                resultsDiv.innerHTML = html;
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.classList.remove("loading");
+                btnText.textContent = "Analyze Script";
+            }
+        }
+    </script>
+</body>
+</html>
